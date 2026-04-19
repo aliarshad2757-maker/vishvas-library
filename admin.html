@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Vishvas Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; font-family: 'Lato', sans-serif; background: #080c14; color: #c8cee0; }
+
+  /* Subtle grid bg */
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(100,130,200,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(100,130,200,0.04) 1px, transparent 1px);
+    background-size: 40px 40px; z-index: 0; pointer-events: none;
+  }
+
+  /* Top accent line */
+  .top-bar { height: 3px; background: linear-gradient(90deg, #c9a84c, #e8c868, #c9a84c); position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 240px;
+    background: rgba(12,16,28,0.95); border-right: 1px solid rgba(100,120,200,0.1);
+    padding: 60px 0 20px; z-index: 50; display: flex; flex-direction: column;
+  }
+  .sidebar-logo { padding: 0 24px 28px; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 20px; }
+  .sidebar-logo .lib-icon { width: 36px; height: 36px; background: rgba(200,160,50,0.15); border: 1px solid rgba(200,160,50,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .sidebar-logo h2 { font-family: 'Cinzel', serif; font-size: 14px; color: #c9a84c; letter-spacing: 0.05em; }
+  .sidebar-logo p { font-size: 11px; color: #4a5070; margin-top: 3px; letter-spacing: 0.04em; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px 24px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #4a5570;
+    cursor: pointer; border-left: 3px solid transparent; transition: all 0.2s; text-transform: uppercase;
+  }
+  .nav-item:hover { color: #c9a84c; background: rgba(200,160,50,0.06); }
+  .nav-item.active { color: #c9a84c; border-left-color: #c9a84c; background: rgba(200,160,50,0.08); }
+  .nav-item svg { opacity: 0.7; }
+  .nav-item.active svg, .nav-item:hover svg { opacity: 1; }
+
+  .sidebar-bottom { margin-top: auto; padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.05); }
+  .logout-link { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #4a5570; cursor: pointer; transition: color 0.2s; text-transform: uppercase; }
+  .logout-link:hover { color: #e06060; }
+
+  /* Main content */
+  .main { margin-left: 240px; padding: 60px 40px 40px; position: relative; z-index: 1; min-height: 100vh; }
+
+  /* Section panels */
+  .section { display: none; animation: fadeUp 0.4s ease both; }
+  .section.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-header { margin-bottom: 32px; }
+  .page-header h1 { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: #e8e2d0; }
+  .page-header p { font-size: 13px; color: #4a5570; margin-top: 6px; letter-spacing: 0.02em; }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: rgba(15,20,36,0.8); border: 1px solid rgba(100,120,200,0.12);
+    border-radius: 14px; padding: 20px 24px;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: rgba(200,160,50,0.3); }
+  .stat-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #4a5570; text-transform: uppercase; margin-bottom: 10px; }
+  .stat-value { font-size: 20px; font-weight: 700; color: #e8c868; font-family: 'Cinzel', serif; }
+  .stat-sub { font-size: 12px; color: #3a4060; margin-top: 4px; }
+
+  /* Settings card */
+  .settings-card {
+    background: rgba(15,20,36,0.8); border: 1px solid rgba(100,120,200,0.12);
+    border-radius: 16px; padding: 28px 32px; margin-bottom: 20px;
+  }
+  .settings-card h3 { font-family: 'Cinzel', serif; font-size: 15px; color: #c9a84c; margin-bottom: 6px; letter-spacing: 0.04em; }
+  .settings-card p { font-size: 12px; color: #4a5570; margin-bottom: 24px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #5a6080; text-transform: uppercase; }
+  .form-input {
+    background: rgba(8,10,20,0.8); border: 1px solid rgba(100,120,200,0.18);
+    border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #c8cee0;
+    font-family: 'Lato', sans-serif; outline: none; transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .form-input::placeholder { color: #2a3050; }
+  .form-input:focus { border-color: rgba(200,160,60,0.5); box-shadow: 0 0 0 3px rgba(200,160,60,0.06); }
+
+  .current-val { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .current-val span:first-child { font-size: 11px; color: #4a5570; text-transform: uppercase; letter-spacing: 0.08em; }
+  .current-badge { background: rgba(200,160,50,0.1); border: 1px solid rgba(200,160,50,0.2); border-radius: 6px; padding: 3px 10px; font-size: 13px; font-weight: 700; color: #e8c868; letter-spacing: 0.04em; }
+
+  .save-btn {
+    background: linear-gradient(135deg, #c9a84c, #e8c868);
+    border: none; border-radius: 10px; padding: 12px 28px;
+    font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.08em; color: #1a0e02; cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s; margin-top: 20px;
+  }
+  .save-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .save-btn:active { transform: translateY(0); }
+
+  .alert { display: none; border-radius: 10px; padding: 12px 16px; font-size: 13px; font-weight: 700; margin-top: 16px; animation: fadeUp 0.3s; }
+  .alert.success { background: rgba(80,200,130,0.1); border: 1px solid rgba(80,200,130,0.25); color: #6fdd9a; }
+  .alert.error { background: rgba(220,80,60,0.1); border: 1px solid rgba(220,80,60,0.25); color: #e06060; }
+
+  /* Login overlay */
+  .login-overlay {
+    position: fixed; inset: 0; background: rgba(5,8,18,0.97);
+    display: flex; align-items: center; justify-content: center; z-index: 200;
+  }
+  .login-box {
+    background: rgba(15,20,36,0.95); border: 1px solid rgba(180,150,60,0.2);
+    border-radius: 18px; padding: 48px; width: 380px; max-width: 95vw;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+  }
+  .login-box .shield { width: 52px; height: 52px; background: rgba(200,160,50,0.12); border: 1px solid rgba(200,160,50,0.25); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+  .login-box h2 { font-family: 'Cinzel', serif; font-size: 22px; color: #e8e2d0; margin-bottom: 6px; }
+  .login-box p { font-size: 13px; color: #4a5570; margin-bottom: 28px; }
+  .login-input-wrap { position: relative; margin-bottom: 16px; }
+  .login-input-wrap input { width: 100%; background: rgba(8,10,20,0.8); border: 1px solid rgba(100,120,200,0.18); border-radius: 10px; padding: 14px 48px 14px 16px; font-size: 15px; color: #c8cee0; font-family: 'Lato', sans-serif; outline: none; transition: border-color 0.25s; }
+  .login-input-wrap input:focus { border-color: rgba(200,160,60,0.5); }
+  .login-input-wrap input::placeholder { color: #2a3050; }
+  .login-eye { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #4a5570; display: flex; transition: color 0.2s; }
+  .login-eye:hover { color: #c9a84c; }
+  .login-btn { width: 100%; background: linear-gradient(135deg, #c9a84c, #e8c868); border: none; border-radius: 10px; padding: 14px; font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; color: #1a0e02; cursor: pointer; transition: opacity 0.2s; }
+  .login-btn:hover { opacity: 0.9; }
+  .login-error { display: none; color: #e06060; font-size: 13px; margin-top: 12px; text-align: center; }
+
+  /* Activity log */
+  .log-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .log-item:last-child { border-bottom: none; }
+  .log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .log-dot.green { background: #6fdd9a; box-shadow: 0 0 6px #6fdd9a; }
+  .log-dot.amber { background: #e8c868; box-shadow: 0 0 6px #e8c868; }
+  .log-dot.red { background: #e06060; box-shadow: 0 0 6px #e06060; }
+  .log-text { font-size: 13px; color: #8090b0; }
+  .log-time { font-size: 11px; color: #3a4060; margin-left: auto; white-space: nowrap; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; padding: 50px 0 0; overflow-x: auto; }
+    .main { margin-left: 0; padding: 20px; }
+    .stats-row { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="top-bar"></div>
+
+<!-- Admin Login Overlay -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="shield">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <h2>Admin Login</h2>
+    <p>Vishvas Library ka Admin Panel access karne ke liye apna password daalein.</p>
+    <div class="login-input-wrap">
+      <input type="password" id="adminPassInput" placeholder="Admin password..." autocomplete="off"/>
+      <button class="login-eye" onclick="togglePassword('adminPassInput','loginEye')">
+        <svg id="loginEye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button class="login-btn" onclick="doAdminLogin()">LOGIN &rarr;</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="lib-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <h2>Vishvas Library</h2>
+    <p>ADMIN PANEL</p>
+  </div>
+
+  <div class="nav-item active" onclick="showSection('dashboard', this)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </div>
+  <div class="nav-item" onclick="showSection('access', this)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Access Code
+  </div>
+  <div class="nav-item" onclick="showSection('wifi', this)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    WiFi Settings
+  </div>
+  <div class="nav-item" onclick="showSection('security', this)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Security
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="logout-link" onclick="doLogout()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="section active" id="sec-dashboard">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Vishvas Library — System Overview</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Current Access Code</div>
+        <div class="stat-value" id="dash-code">—</div>
+        <div class="stat-sub">Student login password</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">WiFi Password</div>
+        <div class="stat-value" id="dash-wifi">—</div>
+        <div class="stat-sub">Library network</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">WiFi Network Name</div>
+        <div class="stat-value" id="dash-wname" style="font-size:15px;">—</div>
+        <div class="stat-sub">SSID</div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Recent Activity</h3>
+      <p>System ke recent changes</p>
+      <div id="activityLog">
+        <div class="log-item"><div class="log-dot green"></div><div class="log-text">Admin panel successfully loaded</div><div class="log-time">Just now</div></div>
+        <div class="log-item"><div class="log-dot amber"></div><div class="log-text">Config file read successfully</div><div class="log-time">Just now</div></div>
+        <div class="log-item"><div class="log-dot green"></div><div class="log-text">Flask server running on port 5000</div><div class="log-time">On startup</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCESS CODE -->
+  <div class="section" id="sec-access">
+    <div class="page-header">
+      <h1>Access Code</h1>
+      <p>Student login ke liye access code change karein</p>
+    </div>
+    <div class="settings-card">
+      <h3>Access Code Change Karein</h3>
+      <p>Yeh code students door se apni library content unlock karne ke liye use karte hain.</p>
+      <div class="current-val">
+        <span>Current Code:</span>
+        <span class="current-badge" id="cur-access-code">Loading...</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Naya Access Code</label>
+        <input class="form-input" type="text" id="newAccessCode" placeholder="Naya code yahan likhein..."/>
+      </div>
+      <button class="save-btn" onclick="updateAccess()">&#128190; Save Karein</button>
+      <div class="alert" id="accessAlert"></div>
+    </div>
+  </div>
+
+  <!-- WIFI SETTINGS -->
+  <div class="section" id="sec-wifi">
+    <div class="page-header">
+      <h1>WiFi Settings</h1>
+      <p>Library WiFi ka naam aur password update karein</p>
+    </div>
+    <div class="settings-card">
+      <h3>WiFi Information Update Karein</h3>
+      <p>Students ko yahi information second page par dikhayi jaati hai.</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="current-val" style="margin-bottom:8px;">
+            <span>Current Name:</span>
+            <span class="current-badge" id="cur-wifi-name">Loading...</span>
+          </div>
+          <label class="form-label">WiFi Network Name (SSID)</label>
+          <input class="form-input" type="text" id="newWifiName" placeholder="Naya network naam..."/>
+        </div>
+        <div class="form-group">
+          <div class="current-val" style="margin-bottom:8px;">
+            <span>Current Password:</span>
+            <span class="current-badge" id="cur-wifi-pass">Loading...</span>
+          </div>
+          <label class="form-label">WiFi Password</label>
+          <input class="form-input" type="text" id="newWifiPass" placeholder="Naya WiFi password..."/>
+        </div>
+      </div>
+      <button class="save-btn" onclick="updateWifi()">&#128190; Save Karein</button>
+      <div class="alert" id="wifiAlert"></div>
+    </div>
+  </div>
+
+  <!-- SECURITY -->
+  <div class="section" id="sec-security">
+    <div class="page-header">
+      <h1>Security</h1>
+      <p>Admin panel ka password change karein</p>
+    </div>
+    <div class="settings-card">
+      <h3>Admin Password Change Karein</h3>
+      <p>Yeh password sirf admin panel login ke liye hai. Isse safe rakhein.</p>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Naya Admin Password</label>
+          <input class="form-input" type="password" id="newAdminPass" placeholder="Naya admin password..."/>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Confirm Password</label>
+          <input class="form-input" type="password" id="confirmAdminPass" placeholder="Dobara likhein..."/>
+        </div>
+      </div>
+      <button class="save-btn" onclick="updateAdminPass()">&#128190; Save Karein</button>
+      <div class="alert" id="secAlert"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  function togglePassword(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      inp.type = 'password';
+      icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+
+  async function doAdminLogin() {
+    const pass = document.getElementById('adminPassInput').value.trim();
+    const err = document.getElementById('loginError');
+    if (!pass) { err.textContent = '⚠️ Password daalein!'; err.style.display='block'; return; }
+    try {
+      const res = await fetch('/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pass}) });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('loginOverlay').style.display = 'none';
+        loadConfig();
+      } else {
+        err.textContent = '❌ ' + data.message;
+        err.style.display = 'block';
+      }
+    } catch(e) {
+      err.textContent = '⚠️ Server se connect nahi ho raha!'; err.style.display='block';
+    }
+  }
+
+  async function loadConfig() {
+    try {
+      const res = await fetch('/api/admin/config');
+      if (res.status === 401) { document.getElementById('loginOverlay').style.display='flex'; return; }
+      const data = await res.json();
+      if (data.success) {
+        const c = data.config;
+        document.getElementById('dash-code').textContent = c.access_code;
+        document.getElementById('dash-wifi').textContent = c.wifi_password;
+        document.getElementById('dash-wname').textContent = c.wifi_name;
+        document.getElementById('cur-access-code').textContent = c.access_code;
+        document.getElementById('cur-wifi-name').textContent = c.wifi_name;
+        document.getElementById('cur-wifi-pass').textContent = c.wifi_password;
+      }
+    } catch(e) { console.error(e); }
+  }
+
+  function showSection(name, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.className = 'alert ' + type; el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 3000);
+  }
+
+  async function updateAccess() {
+    const val = document.getElementById('newAccessCode').value.trim();
+    if (!val) { showAlert('accessAlert','⚠️ Naya code daalein!','error'); return; }
+    const res = await fetch('/api/admin/update', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({access_code: val}) });
+    const data = await res.json();
+    if (data.success) {
+      showAlert('accessAlert','✓ Access code update ho gaya! → ' + val,'success');
+      document.getElementById('newAccessCode').value = '';
+      loadConfig();
+      addLog('Access code changed to: ' + val, 'amber');
+    } else { showAlert('accessAlert','❌ ' + data.message,'error'); }
+  }
+
+  async function updateWifi() {
+    const wname = document.getElementById('newWifiName').value.trim();
+    const wpass = document.getElementById('newWifiPass').value.trim();
+    if (!wname && !wpass) { showAlert('wifiAlert','⚠️ Kuch to bharo!','error'); return; }
+    const payload = {};
+    if (wname) payload.wifi_name = wname;
+    if (wpass) payload.wifi_password = wpass;
+    const res = await fetch('/api/admin/update', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.success) {
+      showAlert('wifiAlert','✓ WiFi settings update ho gayi!','success');
+      document.getElementById('newWifiName').value = '';
+      document.getElementById('newWifiPass').value = '';
+      loadConfig();
+      addLog('WiFi settings updated', 'green');
+    } else { showAlert('wifiAlert','❌ ' + data.message,'error'); }
+  }
+
+  async function updateAdminPass() {
+    const p1 = document.getElementById('newAdminPass').value.trim();
+    const p2 = document.getElementById('confirmAdminPass').value.trim();
+    if (!p1) { showAlert('secAlert','⚠️ Naya password daalein!','error'); return; }
+    if (p1 !== p2) { showAlert('secAlert','❌ Dono passwords match nahi karte!','error'); return; }
+    if (p1.length < 6) { showAlert('secAlert','⚠️ Password kam se kam 6 characters ka ho!','error'); return; }
+    const res = await fetch('/api/admin/update', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({admin_password: p1}) });
+    const data = await res.json();
+    if (data.success) {
+      showAlert('secAlert','✓ Admin password change ho gaya! Dobara login karein.','success');
+      document.getElementById('newAdminPass').value = '';
+      document.getElementById('confirmAdminPass').value = '';
+      addLog('Admin password changed', 'red');
+      setTimeout(() => { doLogout(); }, 2500);
+    } else { showAlert('secAlert','❌ ' + data.message,'error'); }
+  }
+
+  async function doLogout() {
+    await fetch('/api/admin/logout', {method:'POST'});
+    document.getElementById('adminPassInput').value = '';
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginOverlay').style.display = 'flex';
+  }
+
+  function addLog(text, color) {
+    const now = new Date();
+    const timeStr = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+    const log = document.getElementById('activityLog');
+    const item = document.createElement('div');
+    item.className = 'log-item';
+    item.innerHTML = `<div class="log-dot ${color}"></div><div class="log-text">${text}</div><div class="log-time">${timeStr}</div>`;
+    log.insertBefore(item, log.firstChild);
+  }
+
+  document.getElementById('adminPassInput').addEventListener('keydown', e => { if(e.key==='Enter') doAdminLogin(); });
+</script>
+</body>
+</html>

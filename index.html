@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vishvas Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh; font-family: 'Lato', sans-serif;
+  background: #0a0810; overflow-x: hidden; position: relative;
+}
+
+/* ── Background ── */
+.bg {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(180,80,10,0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgba(120,40,5,0.35) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(30,15,60,0.9) 0%, transparent 80%),
+    linear-gradient(135deg, #0d0820 0%, #1a0e05 50%, #0a0810 100%);
+  z-index: 0;
+}
+.stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.stars::before, .stars::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,220,150,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 8%, rgba(255,240,200,0.8) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 40% 20%, rgba(255,200,100,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 5%, rgba(255,230,180,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 12%, rgba(255,210,130,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 25%, rgba(255,240,200,0.8) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 5% 40%, rgba(255,200,120,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 45%, rgba(255,220,150,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 50%, rgba(255,210,130,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 75%, rgba(255,200,120,0.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 8% 85%, rgba(255,220,150,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 88%, rgba(255,210,130,0.8) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 90%, rgba(255,200,120,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 60%, rgba(255,230,170,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 30%, rgba(255,240,200,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 92% 55%, rgba(255,220,150,0.5) 0%, transparent 100%);
+}
+.stars::after { transform: translateX(50px) translateY(30px); opacity: 0.5; }
+
+.moon { position: fixed; top: 4%; left: 6%; width: 120px; height: 120px; z-index: 2; pointer-events: none; animation: moonGlow 4s ease-in-out infinite alternate; }
+.moon svg { width: 100%; height: 100%; }
+@keyframes moonGlow {
+  from { filter: drop-shadow(0 0 15px rgba(220,150,30,0.6)); }
+  to   { filter: drop-shadow(0 0 35px rgba(220,150,30,0.9)); }
+}
+.books-bottom { position: fixed; bottom: 0; left: 0; right: 0; height: 200px; z-index: 2; pointer-events: none; background: linear-gradient(to top, rgba(10,5,0,0.95) 0%, transparent 100%); }
+.books-bottom::before {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+  background: repeating-linear-gradient(90deg, #1a0e05 0px, #1a0e05 18px, #2a1508 18px, #2a1508 22px, #3a1f0a 22px, #3a1f0a 38px, #1a0e05 38px, #1a0e05 42px, #4a2a0e 42px, #4a2a0e 58px, #2a1508 58px, #2a1508 62px, #1a0e05 62px, #1a0e05 78px, #3a1f0a 78px, #3a1f0a 95px, #2a1508 95px, #2a1508 130px);
+  mask: linear-gradient(to bottom, transparent 0%, black 30%);
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 30%);
+}
+.person { position: fixed; right: 8%; bottom: 60px; z-index: 3; opacity: 0.85; pointer-events: none; animation: personFloat 6s ease-in-out infinite; }
+@keyframes personFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.glow-right { position: fixed; right: 0; bottom: 0; width: 45%; height: 65%; background: radial-gradient(ellipse at 80% 80%, rgba(200,90,10,0.4) 0%, transparent 65%); z-index: 1; pointer-events: none; }
+
+/* ── TOP NAV ── */
+.topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 60px;
+  background: rgba(10,8,20,0.85); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(200,160,50,0.1);
+}
+.topnav-logo { display: flex; align-items: center; gap: 10px; }
+.topnav-logo .icon { width: 32px; height: 32px; background: rgba(200,160,50,0.15); border: 1px solid rgba(200,160,50,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.topnav-logo span { font-family: 'Cinzel', serif; font-size: 15px; color: #c9a84c; letter-spacing: 0.04em; }
+.topnav-links { display: flex; gap: 6px; }
+.nav-btn {
+  background: none; border: none; padding: 7px 16px; border-radius: 8px;
+  font-family: 'Lato', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; color: #5a6080; cursor: pointer; text-transform: uppercase;
+  transition: color 0.2s, background 0.2s;
+}
+.nav-btn:hover { color: #c9a84c; background: rgba(200,160,50,0.08); }
+.nav-btn.active { color: #c9a84c; background: rgba(200,160,50,0.1); }
+.nav-btn.login-nav { color: #c9a84c; border: 1px solid rgba(200,160,50,0.35); }
+.nav-btn.login-nav:hover { background: rgba(200,160,50,0.15); }
+
+/* ── PAGE SYSTEM ── */
+.page { display: none; position: relative; z-index: 10; min-height: 100vh; }
+.page.active { display: flex; }
+.page.active.page-scroll { display: block; }
+
+@keyframes cardIn { from{opacity:0;transform:translateY(24px) scale(0.98)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+/* ── SHARED CARD ── */
+.center-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 80px 20px 60px; }
+.card {
+  background: rgba(18,22,48,0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(180,150,60,0.18); border-radius: 18px; padding: 44px 48px 40px;
+  width: 460px; max-width: 95vw; animation: cardIn 0.7s cubic-bezier(0.22,1,0.36,1) both;
+  box-shadow: 0 0 0 1px rgba(180,140,40,0.08), 0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,220,100,0.08);
+}
+.logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+.logo-icon { width: 40px; height: 40px; background: rgba(160,120,30,0.2); border: 1px solid rgba(200,160,60,0.35); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.logo-name { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 600; color: #c9a84c; letter-spacing: 0.04em; }
+h1.card-title { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; color: #f0ecd8; margin-bottom: 10px; }
+.subtitle { font-size: 14px; color: #8a90b0; line-height: 1.6; margin-bottom: 28px; }
+.field-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #7a80b8; margin-bottom: 10px; display: block; }
+.input-wrap { position: relative; margin-bottom: 14px; }
+.input-wrap input { width: 100%; background: rgba(10,12,30,0.7); border: 1px solid rgba(120,130,180,0.2); border-radius: 10px; padding: 14px 48px 14px 18px; font-size: 15px; color: #d0d4f0; font-family: 'Lato', sans-serif; outline: none; transition: border-color 0.25s, box-shadow 0.25s; }
+.input-wrap input::placeholder { color: #4a5070; }
+.input-wrap input:focus { border-color: rgba(200,160,60,0.5); box-shadow: 0 0 0 3px rgba(200,160,60,0.08); }
+.eye-btn { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #5a6080; padding: 4px; transition: color 0.2s; display: flex; }
+.eye-btn:hover { color: #c9a84c; }
+.error-msg { display: none; color: #e06060; font-size: 13px; text-align: center; margin-bottom: 14px; background: rgba(220,80,60,0.08); border: 1px solid rgba(220,80,60,0.2); border-radius: 8px; padding: 10px; }
+.unlock-btn { width: 100%; background: linear-gradient(135deg, #c9a84c 0%, #e8c868 50%, #c9a84c 100%); background-size: 200% 100%; border: none; border-radius: 10px; padding: 15px; font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #1a0e02; cursor: pointer; transition: background-position 0.4s, transform 0.15s, box-shadow 0.25s; box-shadow: 0 4px 20px rgba(200,160,50,0.3); margin-bottom: 20px; }
+.unlock-btn:hover { background-position: 100% 0; box-shadow: 0 6px 28px rgba(200,160,50,0.5); transform: translateY(-1px); }
+.unlock-btn:active { transform: translateY(0) scale(0.99); }
+.footer-note { text-align: center; font-size: 12px; color: #3a4060; letter-spacing: 0.04em; }
+.footer-note span { margin: 0 6px; }
+
+/* ── PAGE 2: WIFI ── */
+.welcome-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(100,200,130,0.12); border: 1px solid rgba(100,200,130,0.25); border-radius: 20px; padding: 6px 14px; margin-bottom: 24px; }
+.welcome-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #6fdd9a; box-shadow: 0 0 6px #6fdd9a; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.welcome-badge span { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #6fdd9a; }
+.wifi-box { background: rgba(10,12,30,0.6); border: 1px solid rgba(180,150,60,0.2); border-radius: 14px; padding: 24px 28px; margin: 24px 0; }
+.wifi-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.wifi-icon-wrap { width: 44px; height: 44px; background: rgba(100,160,255,0.12); border: 1px solid rgba(100,160,255,0.25); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.wifi-box-title { font-family: 'Cinzel', serif; font-size: 15px; color: #c9a84c; letter-spacing: 0.04em; }
+.wifi-box-sub { font-size: 12px; color: #5a6080; margin-top: 2px; }
+.info-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.info-row:last-child { border-bottom: none; padding-bottom: 0; }
+.info-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #5a6080; }
+.info-value { font-size: 16px; font-weight: 700; color: #e8c868; letter-spacing: 0.08em; }
+.copy-btn { display: flex; align-items: center; gap: 8px; justify-content: center; width: 100%; background: rgba(200,160,50,0.1); border: 1px solid rgba(200,160,50,0.25); border-radius: 8px; padding: 10px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #c9a84c; cursor: pointer; margin-top: 16px; transition: background 0.2s; }
+.copy-btn:hover { background: rgba(200,160,50,0.2); }
+.logout-btn { width: 100%; background: transparent; border: 1px solid rgba(120,130,180,0.2); border-radius: 10px; padding: 12px; font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: #5a6080; cursor: pointer; margin-top: 12px; transition: border-color 0.2s, color 0.2s; }
+.logout-btn:hover { border-color: rgba(200,80,60,0.4); color: #e06060; }
+
+/* ── PRICING PAGE ── */
+.pricing-page { padding: 90px 24px 100px; max-width: 960px; margin: 0 auto; }
+.page-hero { text-align: center; margin-bottom: 56px; animation: cardIn 0.6s ease both; }
+.tagline-badge { display: inline-block; background: rgba(200,160,50,0.1); border: 1px solid rgba(200,160,50,0.25); border-radius: 20px; padding: 6px 18px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #c9a84c; text-transform: uppercase; margin-bottom: 18px; }
+.page-hero h1 { font-family: 'Cinzel', serif; font-size: 36px; font-weight: 900; color: #f0ecd8; margin-bottom: 12px; line-height: 1.2; }
+.page-hero p { font-size: 15px; color: #6a7090; max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+.plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 48px; }
+.plan-card {
+  background: rgba(18,22,48,0.85); backdrop-filter: blur(14px);
+  border: 1px solid rgba(100,120,200,0.12); border-radius: 20px;
+  padding: 32px 28px; position: relative; overflow: hidden;
+  transition: transform 0.25s, border-color 0.25s;
+  animation: cardIn 0.6s ease both;
+}
+.plan-card:nth-child(2) { animation-delay: 0.1s; }
+.plan-card:nth-child(3) { animation-delay: 0.2s; }
+.plan-card:hover { transform: translateY(-6px); border-color: rgba(200,160,50,0.3); }
+.plan-card.popular { border-color: rgba(200,160,50,0.45); background: rgba(22,26,56,0.92); }
+.plan-card.popular::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #c9a84c, #e8c868, #c9a84c); }
+.popular-badge { display: inline-block; background: rgba(200,160,50,0.15); border: 1px solid rgba(200,160,50,0.35); border-radius: 12px; padding: 4px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #e8c868; text-transform: uppercase; margin-bottom: 16px; }
+.plan-name { font-family: 'Cinzel', serif; font-size: 18px; color: #c9a84c; margin-bottom: 8px; letter-spacing: 0.04em; }
+.plan-duration { font-size: 12px; color: #4a5070; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 20px; }
+.plan-price { margin-bottom: 6px; }
+.plan-price .rupee { font-size: 20px; color: #c9a84c; font-weight: 700; vertical-align: top; margin-top: 8px; display: inline-block; }
+.plan-price .amount { font-family: 'Cinzel', serif; font-size: 48px; font-weight: 900; color: #f0ecd8; line-height: 1; }
+.plan-price .per { font-size: 13px; color: #4a5070; margin-left: 4px; }
+.plan-saving { font-size: 12px; color: #6fdd9a; font-weight: 700; margin-bottom: 24px; min-height: 18px; }
+.plan-divider { height: 1px; background: rgba(255,255,255,0.06); margin-bottom: 20px; }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.plan-features li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #8a90b0; }
+.plan-features li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: rgba(110,220,160,0.15); border: 1px solid rgba(110,220,160,0.3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 5l2 2 4-4' stroke='%236fdd9a' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; }
+.plan-btn { width: 100%; border-radius: 10px; padding: 13px; font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s; text-transform: uppercase; }
+.plan-btn.outline { background: transparent; border: 1px solid rgba(200,160,50,0.3); color: #c9a84c; }
+.plan-btn.outline:hover { background: rgba(200,160,50,0.1); border-color: rgba(200,160,50,0.6); }
+.plan-btn.filled { background: linear-gradient(135deg, #c9a84c, #e8c868); border: none; color: #1a0e02; box-shadow: 0 4px 20px rgba(200,160,50,0.35); }
+.plan-btn.filled:hover { box-shadow: 0 6px 28px rgba(200,160,50,0.55); transform: translateY(-1px); }
+
+.pricing-footer { text-align: center; background: rgba(18,22,48,0.7); border: 1px solid rgba(100,120,200,0.1); border-radius: 16px; padding: 28px; animation: cardIn 0.6s 0.3s ease both; opacity: 0; animation-fill-mode: both; }
+.pricing-footer p { font-size: 14px; color: #6a7090; }
+.pricing-footer strong { color: #c9a84c; }
+
+/* ── CONTACT PAGE ── */
+.contact-page { padding: 90px 24px 100px; max-width: 800px; margin: 0 auto; }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+.contact-card {
+  background: rgba(18,22,48,0.85); backdrop-filter: blur(14px);
+  border: 1px solid rgba(100,120,200,0.12); border-radius: 18px;
+  padding: 32px 28px; text-align: center;
+  transition: transform 0.25s, border-color 0.25s;
+  animation: cardIn 0.6s ease both;
+  cursor: pointer; text-decoration: none; display: block;
+}
+.contact-card:nth-child(2) { animation-delay: 0.1s; }
+.contact-card:nth-child(3) { animation-delay: 0.2s; grid-column: 1/-1; }
+.contact-card:hover { transform: translateY(-5px); border-color: rgba(200,160,50,0.35); }
+.contact-icon-wrap { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+.contact-icon-wrap.whatsapp { background: rgba(37,211,102,0.12); border: 1px solid rgba(37,211,102,0.25); }
+.contact-icon-wrap.phone { background: rgba(100,160,255,0.12); border: 1px solid rgba(100,160,255,0.25); }
+.contact-icon-wrap.email { background: rgba(200,160,50,0.12); border: 1px solid rgba(200,160,50,0.25); }
+.contact-card h3 { font-family: 'Cinzel', serif; font-size: 16px; color: #c9a84c; margin-bottom: 8px; letter-spacing: 0.04em; }
+.contact-card p { font-size: 13px; color: #6a7090; margin-bottom: 16px; line-height: 1.6; }
+.contact-value { font-size: 15px; font-weight: 700; color: #e8e2d0; letter-spacing: 0.04em; }
+.contact-action-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 10px 22px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; transition: all 0.2s; border: none; cursor: pointer; font-family: 'Lato', sans-serif; }
+.contact-action-btn.wa { background: rgba(37,211,102,0.15); color: #25d366; border: 1px solid rgba(37,211,102,0.3); }
+.contact-action-btn.wa:hover { background: rgba(37,211,102,0.25); }
+.contact-action-btn.ph { background: rgba(100,160,255,0.15); color: #6aa0ff; border: 1px solid rgba(100,160,255,0.3); }
+.contact-action-btn.ph:hover { background: rgba(100,160,255,0.25); }
+.contact-action-btn.em { background: rgba(200,160,50,0.15); color: #c9a84c; border: 1px solid rgba(200,160,50,0.3); }
+.contact-action-btn.em:hover { background: rgba(200,160,50,0.25); }
+.hours-box { background: rgba(10,12,30,0.6); border: 1px solid rgba(100,120,200,0.1); border-radius: 12px; padding: 16px 20px; margin-top: 20px; display: flex; justify-content: space-around; }
+.hour-item { text-align: center; }
+.hour-label { font-size: 11px; color: #4a5070; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.hour-val { font-size: 14px; font-weight: 700; color: #c9a84c; }
+
+@media (max-width: 650px) {
+  .plans-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .contact-card:nth-child(3) { grid-column: auto; }
+  .topnav-links .nav-btn span { display: none; }
+  .card { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- BG Elements -->
+<div class="bg"></div>
+<div class="stars"></div>
+<div class="glow-right"></div>
+<div class="moon">
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="moonGrad" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffd060"/><stop offset="40%" stop-color="#e8960a"/><stop offset="100%" stop-color="#a04000"/></radialGradient></defs>
+    <path d="M60 10 A50 50 0 1 1 10 60 A35 35 0 1 0 60 10 Z" fill="url(#moonGrad)" opacity="0.95"/>
+  </svg>
+</div>
+<div class="person">
+  <svg width="80" height="100" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="72" width="70" height="10" rx="2" fill="#5a3010" opacity="0.9"/>
+    <rect x="10" y="63" width="60" height="10" rx="2" fill="#4a2808" opacity="0.9"/>
+    <rect x="8" y="54" width="64" height="10" rx="2" fill="#3a1f06" opacity="0.9"/>
+    <ellipse cx="40" cy="48" rx="12" ry="8" fill="#1a0e05" opacity="0.9"/>
+    <circle cx="40" cy="36" r="9" fill="#1a0e05" opacity="0.9"/>
+    <path d="M30 52 Q20 58 18 54 Q22 48 30 52Z" fill="#1a0e05" opacity="0.9"/>
+    <path d="M50 52 Q60 58 62 54 Q58 48 50 52Z" fill="#1a0e05" opacity="0.9"/>
+  </svg>
+</div>
+<div class="books-bottom"></div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-logo">
+    <div class="icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <span>Vishvas Library</span>
+  </div>
+  <div class="topnav-links">
+    <button class="nav-btn" onclick="showPage('pricing')"><span>Pricing</span> 💰</button>
+    <button class="nav-btn" onclick="showPage('contact')"><span>Contact</span> 📞</button>
+    <button class="nav-btn login-nav" onclick="showPage('login')"><span>Login</span> 🔐</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 1: LOGIN                          -->
+<!-- ══════════════════════════════════════ -->
+<div class="page active" id="page-login">
+  <div class="center-wrap">
+    <div class="card">
+      <div class="logo-row">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <span class="logo-name">Vishvas Library</span>
+      </div>
+      <div style="font-size:12px;color:#c9a84c;letter-spacing:0.06em;margin-bottom:18px;font-style:italic;opacity:0.8;">"You have one option — Do or Die. Choice is yours."</div>
+      <h1 class="card-title">Access Required</h1>
+      <p class="subtitle">Enter your access code to unlock the private study content.</p>
+      <label class="field-label" for="codeInput">ACCESS CODE</label>
+      <div class="input-wrap">
+        <input type="password" id="codeInput" placeholder="Enter code..." autocomplete="off"/>
+        <button class="eye-btn" onclick="togglePass('codeInput','eyeIcon1')">
+          <svg id="eyeIcon1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+      <button class="unlock-btn" id="unlockBtn" onclick="handleUnlock()">UNLOCK &rarr;</button>
+      <p class="footer-note">
+        Restricted access <span>·</span> Authorised users only
+        <br><br>
+        <span style="color:#4a5070;">
+          <span style="cursor:pointer;color:#7a80b8;" onclick="showPage('pricing')">📋 Plans dekhein</span>
+          &nbsp;&nbsp;|&nbsp;&nbsp;
+          <span style="cursor:pointer;color:#7a80b8;" onclick="showPage('contact')">💬 Contact karein</span>
+        </span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 2: WIFI                           -->
+<!-- ══════════════════════════════════════ -->
+<div class="page" id="page-wifi">
+  <div class="center-wrap">
+    <div class="card">
+      <div class="logo-row">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <span class="logo-name">Vishvas Library</span>
+      </div>
+      <div class="welcome-badge"><div class="dot"></div><span>ACCESS GRANTED</span></div>
+      <h1 class="card-title">Welcome!</h1>
+      <p class="subtitle">Aapka swagat hai. Neeche library ka WiFi password diya gaya hai.</p>
+      <div class="wifi-box">
+        <div class="wifi-header">
+          <div class="wifi-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6aa0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <div><div class="wifi-box-title">WiFi Information</div><div class="wifi-box-sub">Library Network</div></div>
+        </div>
+        <div class="info-row"><span class="info-label">NETWORK NAME</span><span class="info-value" id="wifiName">-</span></div>
+        <div class="info-row"><span class="info-label">WiFi PASSWORD</span><span class="info-value" id="wifiPass">-</span></div>
+        <button class="copy-btn" onclick="copyPass()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyText">Password Copy Karen</span>
+        </button>
+      </div>
+      <!-- Quick links -->
+      <div style="display:flex;gap:10px;margin-bottom:12px;">
+        <button onclick="showPage('pricing')" style="flex:1;background:rgba(200,160,50,0.08);border:1px solid rgba(200,160,50,0.2);border-radius:10px;padding:11px;font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.08em;color:#c9a84c;cursor:pointer;text-transform:uppercase;">💰 Plans</button>
+        <button onclick="showPage('contact')" style="flex:1;background:rgba(100,160,255,0.08);border:1px solid rgba(100,160,255,0.2);border-radius:10px;padding:11px;font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.08em;color:#6aa0ff;cursor:pointer;text-transform:uppercase;">📞 Contact</button>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">&#8617; Wapas Jayein</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 3: PRICING                        -->
+<!-- ══════════════════════════════════════ -->
+<div class="page page-scroll" id="page-pricing">
+  <div class="pricing-page">
+    <div class="page-hero">
+      <div class="tagline-badge">📚 Vishvas Library — Plans</div>
+      <h1>Apna Plan Chunein</h1>
+      <p style="color:#6a7090;font-style:italic;margin-bottom:12px;">"You have one option — Do or Die. Choice is yours."</p>
+      <p>Ek baar invest karo, poora future secure karo. Library ka access lo aur apni padhai shuru karo.</p>
+    </div>
+
+    <div class="plans-grid">
+
+      <!-- Plan 1: Monthly -->
+      <div class="plan-card">
+        <div class="plan-name">Monthly</div>
+        <div class="plan-duration">1 Month Access</div>
+        <div class="plan-price">
+          <span class="rupee">₹</span><span class="amount">400</span><span class="per">/month</span>
+        </div>
+        <div class="plan-saving"></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Full library access — 1 month</li>
+          <li>WiFi password included</li>
+          <li>Study materials available</li>
+          <li>WhatsApp support</li>
+        </ul>
+        <button class="plan-btn outline" onclick="openWhatsApp('Monthly Plan ₹400')">WhatsApp par Join Karein</button>
+      </div>
+
+      <!-- Plan 2: 6 Months (POPULAR) -->
+      <div class="plan-card popular">
+        <div class="popular-badge">⭐ Sabse Popular</div>
+        <div class="plan-name">Semi-Annual</div>
+        <div class="plan-duration">6 Months Access</div>
+        <div class="plan-price">
+          <span class="rupee">₹</span><span class="amount">2200</span><span class="per">/6 months</span>
+        </div>
+        <div class="plan-saving">✓ ₹200 ki bachat (vs monthly)</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Full library access — 6 months</li>
+          <li>WiFi password included</li>
+          <li>Study materials available</li>
+          <li>Priority WhatsApp support</li>
+          <li>₹200 ki bachat</li>
+        </ul>
+        <button class="plan-btn filled" onclick="openWhatsApp('6 Month Plan ₹2200')">WhatsApp par Join Karein</button>
+      </div>
+
+      <!-- Plan 3: Annual -->
+      <div class="plan-card">
+        <div class="plan-name">Annual</div>
+        <div class="plan-duration">12 Months Access</div>
+        <div class="plan-price">
+          <span class="rupee">₹</span><span class="amount">4000</span><span class="per">/year</span>
+        </div>
+        <div class="plan-saving">✓ ₹800 ki bachat (vs monthly)</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Full library access — 12 months</li>
+          <li>WiFi password included</li>
+          <li>Study materials available</li>
+          <li>VIP WhatsApp support</li>
+          <li>Best value — ₹333/month sirf</li>
+        </ul>
+        <button class="plan-btn outline" onclick="openWhatsApp('Annual Plan ₹4000')">WhatsApp par Join Karein</button>
+      </div>
+
+    </div>
+
+    <div class="pricing-footer">
+      <p>Koi bhi plan lene ke liye <strong>WhatsApp karein: +91 98392 76771</strong></p>
+      <p style="margin-top:8px;">Payment ke baad <strong>access code</strong> WhatsApp par bhej diya jaayega.</p>
+      <button onclick="openWhatsApp('Plan enquiry')" style="margin-top:18px;background:linear-gradient(135deg,#25d366,#128c7e);border:none;border-radius:10px;padding:13px 32px;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.08em;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        WhatsApp par Baat Karein
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 4: CONTACT                        -->
+<!-- ══════════════════════════════════════ -->
+<div class="page page-scroll" id="page-contact">
+  <div class="contact-page">
+    <div class="page-hero" style="animation: cardIn 0.6s ease both;">
+      <div class="tagline-badge">📞 Hamse Milein</div>
+      <h1>Contact Us</h1>
+      <p>Koi bhi sawaal ho — admission, fees, ya schedule — hum yahan hain. WhatsApp, call, ya email karein!</p>
+    </div>
+
+    <div class="contact-grid">
+
+      <!-- WhatsApp -->
+      <a class="contact-card" onclick="openWhatsApp('Hello, mujhe Vishvas Library ke baare mein jaankari chahiye')" href="javascript:void(0)">
+        <div class="contact-icon-wrap whatsapp">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        </div>
+        <h3>WhatsApp</h3>
+        <p>Seedha message karein, turant jawab milega</p>
+        <div class="contact-value">+91 98392 76771</div>
+        <div class="contact-action-btn wa">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Chat Kholo
+        </div>
+      </a>
+
+      <!-- Phone -->
+      <a class="contact-card" href="tel:+919839276771">
+        <div class="contact-icon-wrap phone">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6aa0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.9a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.7 16.5l.22.42z"/></svg>
+        </div>
+        <h3>Phone Call</h3>
+        <p>Directly call karein, seedha baat karein</p>
+        <div class="contact-value">+91 98392 76771</div>
+        <div class="contact-action-btn ph">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.9a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.7 16.5l.22.42z"/></svg>
+          Call Karein
+        </div>
+      </a>
+
+      <!-- Email -->
+      <a class="contact-card" href="mailto:aliarshad2757@gmail.com">
+        <div class="contact-icon-wrap email" style="margin:0 auto 18px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <h3>Email</h3>
+        <p>Detailed sawaal ke liye email karein — 24 ghante mein jawab milega</p>
+        <div class="contact-value">aliarshad2757@gmail.com</div>
+        <div class="contact-action-btn em">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email Karein
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Hours -->
+    <div class="hours-box" style="animation: cardIn 0.6s 0.3s ease both; opacity:0; animation-fill-mode:both;">
+      <div class="hour-item">
+        <div class="hour-label">Weekdays</div>
+        <div class="hour-val">8 AM – 9 PM</div>
+      </div>
+      <div class="hour-item">
+        <div class="hour-label">Sunday</div>
+        <div class="hour-val">9 AM – 6 PM</div>
+      </div>
+      <div class="hour-item">
+        <div class="hour-label">WhatsApp</div>
+        <div class="hour-val">24/7 Available</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════ SCRIPT ════════════════ -->
+<script>
+  const PHONE = '919839276771';
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function togglePass(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      inp.type = 'password';
+      icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+
+  async function handleUnlock() {
+    const val = document.getElementById('codeInput').value.trim();
+    const err = document.getElementById('errorMsg');
+    const btn = document.getElementById('unlockBtn');
+    err.style.display = 'none';
+    if (!val) { err.textContent = '⚠️ Pehle code enter karein!'; err.style.display = 'block'; return; }
+    btn.textContent = 'Verifying...'; btn.style.opacity = '0.7'; btn.disabled = true;
+    try {
+      const res = await fetch('/api/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code: val}) });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('wifiName').textContent = data.wifi_name;
+        document.getElementById('wifiPass').textContent = data.wifi_password;
+        showPage('wifi');
+      } else {
+        err.textContent = '❌ ' + data.message;
+        err.style.display = 'block';
+        document.getElementById('codeInput').style.borderColor = 'rgba(220,80,60,0.5)';
+        setTimeout(() => { document.getElementById('codeInput').style.borderColor = ''; }, 2500);
+        btn.textContent = 'UNLOCK →'; btn.style.opacity = '1'; btn.disabled = false;
+      }
+    } catch(e) {
+      // Fallback for static testing
+      if (val === 'vishvas@123') {
+        document.getElementById('wifiName').textContent = 'Vishvas Library';
+        document.getElementById('wifiPass').textContent = '99876';
+        showPage('wifi');
+      } else {
+        err.textContent = '❌ Galat code! Dobara try karein.';
+        err.style.display = 'block';
+        document.getElementById('codeInput').style.borderColor = 'rgba(220,80,60,0.5)';
+        setTimeout(() => { document.getElementById('codeInput').style.borderColor = ''; }, 2500);
+        btn.textContent = 'UNLOCK →'; btn.style.opacity = '1'; btn.disabled = false;
+      }
+    }
+  }
+
+  function copyPass() {
+    const pass = document.getElementById('wifiPass').textContent;
+    const ct = document.getElementById('copyText');
+    navigator.clipboard.writeText(pass).then(() => {
+      ct.textContent = '✓ Copy Ho Gaya!';
+      setTimeout(() => { ct.textContent = 'Password Copy Karen'; }, 2000);
+    });
+  }
+
+  function doLogout() {
+    showPage('login');
+    document.getElementById('codeInput').value = '';
+    const btn = document.getElementById('unlockBtn');
+    btn.textContent = 'UNLOCK →'; btn.style.opacity = '1'; btn.disabled = false;
+  }
+
+  function openWhatsApp(msg) {
+    window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent('Namaste! ' + msg + ' ke baare mein jaankari chahiye.'), '_blank');
+  }
+
+  document.getElementById('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') handleUnlock(); });
+</script>
+</body>
+</html>
